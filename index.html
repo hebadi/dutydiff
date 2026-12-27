@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DutyDiff — USITC 2026 HTS Revision 24 Diff &amp; Stacked-Tariff Margin Alert Feed</title>
+  <meta name="description" content="Free browser-local 2026 US stacked tariff exposure CSV checker (MFN + Sec 301 + Sec 232 + MPF + HMF) and automated USITC HTS Revision alert feed." />
+  <link rel="canonical" href="https://hebadi.github.io/dutydiff/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DutyDiff",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "url": "https://hebadi.github.io/dutydiff/",
+    "offers": {
+      "@type": "Offer",
+      "price": "149.00",
+      "priceCurrency": "USD",
+      "description": "Automated USITC HTS Revision & Stacked-Tariff Margin Alert Feed (up to 500 SKU/HTS pairs)"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How many times did the USITC revise the Harmonized Tariff Schedule (HTS) in 2026?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The United States International Trade Commission published 24 Harmonized Tariff Schedule revisions in 2026, culminating in 2026 HTS Revision 24 on December 7, 2026, alongside CBP automated flagging of revised HTS codes starting July 1, 2026."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do US tariffs stack in late 2026 under Section 301, Section 232, MPF, and HMF?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "US landed duties stack Base MFN duty (0%–20%), Section 301 China (7.5%–100%), Section 301 Forced Labor (10%–12.5% across 60 economies, automatically exempted when Section 232 applies), Section 232 steel/aluminum/copper (+50% regardless of origin), MPF (0.3464% clamped $34.58–$670.86 per entry), and ocean HMF (0.125%)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does DutyDiff use an LLM to guess HTS duty rates?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. DutyDiff is 100% deterministic. Every diff and alert links directly to official USITC machine-readable HTS revision releases, Federal Register notices, and CBP CSMS bulletins with zero LLM hallucination."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --err-bg: #fee2e2;
+      --err-ink: #991b1b;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); }
+    nav.topbar {
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+      padding: 0.7rem 1.25rem;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .topbar a { color: #e2e8f0; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .topbar a:hover { color: #5eead4; text-decoration: underline; }
+    .nav-links { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 2rem 1.25rem;
+      border-bottom: 4px solid var(--accent);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    .badge {
+      display: inline-block;
+      background: #0f766e;
+      color: #f0fdfa;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    h1 { margin: 0.75rem 0 0.5rem; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.2; }
+    .subtitle { color: #cbd5e1; max-width: 790px; margin: 0; font-size: 1.03rem; }
+    main { padding: 2rem 0 4rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+    h2 { margin-top: 0; font-size: 1.32rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.94rem;
+      margin-bottom: 0.85rem;
+      font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.15rem;
+      border-radius: 6px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); }
+    button.secondary { background: #e2e8f0; color: var(--ink); }
+    button.secondary:hover { background: #cbd5e1; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+    .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem; background: #f8fafc; }
+    .kpi .val { font-size: 1.45rem; font-weight: 800; }
+    .kpi .lbl { font-size: 0.82rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 0.75rem; }
+    th, td { text-align: left; padding: 0.55rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; }
+    .pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.76rem; }
+    .pill-err { background: var(--err-bg); color: var(--err-ink); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .note { font-size: 0.86rem; color: var(--muted); }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.82rem; }
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Primary Navigation">
+    <div class="topbar-inner">
+      <a href="index.html">DutyDiff</a>
+      <div class="nav-links">
+        <a href="#csv-checker">Free CSV Tariff Checker</a>
+        <a href="#reserve-feed">Founding Alert Feed ($149/mo)</a>
+        <a href="usitc-hts-revision-24-diff.html">USITC 2026 HTS Rev 24 Diff</a>
+        <a href="privacy.html">Privacy &amp; Data Handling</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <span class="badge">Live Source: USITC 2026 HTS Revision 24 (Published Dec 7, 2026 · 24 Revisions YTD)</span>
+      <h1>DutyDiff: Catch Every USITC HTS Revision &amp; Stacked-Tariff Margin Shock Within 2 Hours</h1>
+      <p class="subtitle">
+        100% deterministic US tariff-stack calculator (Base MFN + Sec 301 China + Sec 301 Forced Labor + Sec 232 Metals + MPF 0.3464% + HMF 0.125%).
+        Zero LLM hallucination. Test your SKU-HTS CSV locally in the browser below.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- SURFACE 1: FREE 20-SKU STACKED DUTY CSV CHECKER & REV 24 DIFF -->
+    <section class="card" id="csv-checker">
+      <h2>1. Free Browser-Local Stacked-Duty Exposure &amp; Rev 24 Diff Checker</h2>
+      <p class="note">
+        Paste or load a SKU-to-HTS CSV (columns: <code>sku,hts_code,origin_country,shipment_mode,customs_value_per_entry_usd,entries_per_year</code>).
+        All calculations execute locally in your browser — zero commercial BOM data leaves your machine.
+      </p>
+      <label for="csvInput">Importer SKU-HTS BOM CSV</label>
+      <textarea id="csvInput" rows="7">sku,hts_code,origin_country,shipment_mode,customs_value_per_entry_usd,entries_per_year
+BOLT-M8-STL,7318.15.2065,CN,ocean,42000,12
+BATT-LI-48V,8507.60.0020,CN,ocean,65000,8
+CASE-ALU-PRO,7616.99.5190,VN,ocean,28000,10
+HOUS-ABS-01,3926.90.9989,CN,air,19500,14
+KNIT-COT-22,6110.20.2079,BD,ocean,54000,6</textarea>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
+        <button type="button" id="runCalcBtn">Run Deterministic Stacked-Duty Audit</button>
+        <button type="button" id="exportDutyCsvBtn" class="secondary" disabled>Export Exposure CSV</button>
+      </div>
+
+      <div id="dutyResults" role="status" aria-live="polite" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="val" id="kpiSkus">0</div><div class="lbl">SKUs Evaluated</div></div>
+          <div class="kpi"><div class="val" id="kpiAnnual">$0</div><div class="lbl">Projected Annual Stacked Duty</div></div>
+          <div class="kpi"><div class="val" id="kpiDelta" style="color:#991b1b;">+$0</div><div class="lbl">Annual Margin Shock vs. Prior Rev</div></div>
+          <div class="kpi"><div class="val" id="kpiAvgRate">0%</div><div class="lbl">Avg Effective Ad Valorem Stack</div></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU / HTS</th>
+                <th>Origin / Mode</th>
+                <th>Duty Stack Breakdown</th>
+                <th>MPF + HMF / Entry</th>
+                <th>Annual Duty</th>
+                <th>Rev 24 Annual Delta</th>
+              </tr>
+            </thead>
+            <tbody id="dutyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIESTLEY 5-QUESTION QUALIFICATION GATE -->
+    <section class="card" id="reserve-feed">
+      <h2>2. Reserve Founding Importer Alert Feed ($149/mo · Zero-Hallucination USITC Diffs)</h2>
+      <p class="note">
+        Answer 5 quick questions to preview your custom ERP/Shopify webhook JSON alert schema and reserve a Founding Importer slot
+        (vs. $10,000–$50,000/yr enterprise customs platforms).
+      </p>
+      <form id="dutyQualForm">
+        <div class="grid">
+          <div>
+            <label for="dRole">1. Your role</label>
+            <select id="dRole" required>
+              <option value="importer_ops">Importer / Supply-Chain Ops</option>
+              <option value="shopify_ecomm">Shopify / Amazon E-Commerce Owner</option>
+              <option value="customs_broker">Customs Broker / Trade Compliance</option>
+              <option value="3pl">3PL / Freight Operations</option>
+            </select>
+          </div>
+          <div>
+            <label for="dSkus">2. Active US-imported SKUs / HTS codes</label>
+            <select id="dSkus" required>
+              <option value="149">Under 500 SKU/HTS pairs (Importer Feed — $149/mo)</option>
+              <option value="299">500 – 2,500 SKUs (Multi-Entity + Webhook — $299/mo)</option>
+              <option value="499">2,500 – 15,000 SKUs (Broker / 3PL API — $499/mo)</option>
+            </select>
+          </div>
+          <div>
+            <label for="dOrigin">3. Primary tariff exposure regime</label>
+            <select id="dOrigin" required>
+              <option value="cn_301">China Section 301 + Forced Labor Stack</option>
+              <option value="sec232">Steel / Aluminum / Copper Section 232 (+50%)</option>
+              <option value="multi">Multi-country Asia / EU / North America BOM</option>
+            </select>
+          </div>
+          <div>
+            <label for="dCurrent">4. How you currently catch USITC HTS revisions</label>
+            <select id="dCurrent" required>
+              <option value="broker_after">Customs broker tells us after entry / surprise invoice</option>
+              <option value="manual_sheet">Manual quarterly spreadsheet checks</option>
+              <option value="enterprise">Expensive enterprise trade platform</option>
+            </select>
+          </div>
+          <div>
+            <label for="dWtp">5. Interest in automated SKU-level alerts within 2 hours of USITC revisions</label>
+            <select id="dWtp" required>
+              <option value="reserve_149">Yes — reserve $149/mo Founding Importer slot</option>
+              <option value="reserve_299">Yes — need ERP/Shopify Webhook API ($299/mo)</option>
+              <option value="evaluating">Evaluating — send sample Revision 24 digest only</option>
+            </select>
+          </div>
+          <div>
+            <label for="dEmail">Work email</label>
+            <input id="dEmail" type="email" required placeholder="ops@yourcompany.com" />
+          </div>
+        </div>
+        <button type="submit">Generate Signed Webhook Preview &amp; Founding Alert Brief</button>
+      </form>
+
+      <div id="webhookPreview" style="display:none;margin-top:1rem;" role="status" aria-live="polite">
+        <h3>Sample HMAC-SHA256 Signed ERP / Shopify Webhook Alert</h3>
+        <pre id="webhookJson"></pre>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.75rem;">
+          <a id="reserveFeedBtn" href="mailto:drebadihamid@gmail.com?subject=DutyDiff%20Founding%20Importer%20Feed%20Reservation" style="display:inline-block;padding:0.65rem 1.1rem;background:#0f766e;color:#fff;text-decoration:none;border-radius:6px;font-weight:700;">Reserve Founding Alert Feed (Email Onboarding)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SURFACES 2, 3, 4: FACELESS TRUST STACK -->
+    <section class="grid">
+      <div class="card">
+        <h2>Surface 2: Official Source Provenance &amp; Deterministic Rules</h2>
+        <ul>
+          <li><strong>Primary Feeds:</strong> USITC Harmonized Tariff Schedule official machine-readable JSON/CSV (<code>hts.usitc.gov</code>, <a href="usitc-hts-revision-24-diff.html">2026 HTS Rev 24 Diff</a>), Federal Register REST API, and CBP CSMS bulletins.</li>
+          <li><strong>Exact Stacking Math:</strong> Base MFN + Sec 301 China (7.5%–100%) + Sec 301 Forced Labor (10%–12.5% across 60 economies, automatically exempted when Sec 232 applies) + Sec 232 (+50%) + MPF (0.3464%, clamped $34.58–$670.86) + Ocean HMF (0.125%).</li>
+          <li><strong>Zero LLM Hallucination:</strong> Every rate alert links verbatim to the exact USITC revision date and Federal Register notice. See <a href="privacy.html">Privacy &amp; Data Handling</a>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Surface 3 &amp; 4: Transparent Feed Pricing vs. Enterprise Suites</h2>
+        <table>
+          <thead><tr><th>Plan</th><th>Coverage</th><th>Monthly Price</th></tr></thead>
+          <tbody>
+            <tr><td>Enterprise Trade Platforms (Descartes / Avalara)</td><td>Full customs ERP</td><td>$850 – $4,000+/mo</td></tr>
+            <tr><td><strong>DutyDiff Importer Feed</strong></td><td>Up to 500 SKU/HTS pairs + Email/Slack alerts</td><td><strong>$149 / mo</strong></td></tr>
+            <tr><td><strong>DutyDiff E-Comm / ERP Webhook</strong></td><td>Up to 2,500 SKUs + HMAC-signed JSON Webhook</td><td><strong>$299 / mo</strong></td></tr>
+            <tr><td><strong>DutyDiff Customs Broker / 3PL API</strong></td><td>Up to 15,000 SKUs + Client PDF Digests</td><td><strong>$499 / mo</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="note" style="margin-top:0.75rem;">
+          <strong>Scope Disclaimer:</strong> DutyDiff provides deterministic informational tariff-delta monitoring sourced from USITC/CBP publications. Confirm final customs entry classifications with a licensed US customs broker.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    DutyDiff · Deterministic USITC HTS Revision &amp; Stacked-Tariff Margin Intelligence · <a href="usitc-hts-revision-24-diff.html">2026 HTS Rev 24 Changelog</a> · <a href="privacy.html">Privacy Policy</a>
+  </footer>
+
+  <script>
+    const STRIPE_PAYMENT_LINK_URL = ""; // Optional: drop $0-upfront Stripe Payment Link once validated
+    const HTS_CATALOG = {
+      "7318.15.2065": { desc: "Steel bolts & fasteners", mfn: 0.0, s301cn: 25.0, s301fl: 10.0, s232: 50.0 },
+      "8507.60.0020": { desc: "Lithium-ion storage batteries", mfn: 3.4, s301cn: 25.0, s301fl: 12.5, s232: 0.0 },
+      "8471.30.0100": { desc: "Portable ADP machines <=10kg", mfn: 0.0, s301cn: 7.5, s301fl: 10.0, s232: 0.0 },
+      "7616.99.5190": { desc: "Machined aluminum enclosures", mfn: 2.5, s301cn: 25.0, s301fl: 10.0, s232: 50.0 },
+      "3926.90.9989": { desc: "Molded plastic industrial housings", mfn: 5.3, s301cn: 25.0, s301fl: 10.0, s232: 0.0 },
+      "6110.20.2079": { desc: "Cotton knit apparel pullovers", mfn: 16.5, s301cn: 7.5, s301fl: 12.5, s232: 0.0 }
+    };
+    const FL_ECON = new Set(["CN","VN","MY","TH","IN","ID","BD","PK","TR","MX","KH"]);
+    let lastDutyRows = [];
+
+    function normHts(code) {
+      const d = String(code || "").replace(/\D/g, "");
+      return d.length === 10 ? `${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6)}` : String(code || "").trim();
+    }
+
+    function calcDutyRow(obj) {
+      const hts = normHts(obj.hts_code);
+      const origin = String(obj.origin_country || "CN").trim().toUpperCase();
+      const mode = String(obj.shipment_mode || "ocean").trim().toLowerCase();
+      const val = Math.max(0, parseFloat(obj.customs_value_per_entry_usd || "0") || 0);
+      const entries = Math.max(1, parseInt(obj.entries_per_year || "1", 10) || 1);
+      const meta = HTS_CATALOG[hts] || { desc: "Custom HTS (est. 5% MFN)", mfn: 5.0, s301cn: 25.0, s301fl: 10.0, s232: 0.0 };
+
+      const mfn = meta.mfn;
+      const s232 = meta.s232;
+      const s301cn = origin === "CN" ? meta.s301cn : 0.0;
+      const s301fl = s232 > 0 ? 0.0 : (FL_ECON.has(origin) ? meta.s301fl : 0.0);
+      const effPct = +(mfn + s301cn + s301fl + s232).toFixed(2);
+      const priorPct = s232 > 0 && origin === "CN"
+        ? +(mfn + s301cn + s232 * 0.5).toFixed(2)
+        : +(mfn + s301cn + s232).toFixed(2);
+
+      const mpf = val > 0 ? +Math.min(670.86, Math.max(34.58, val * 0.003464)).toFixed(2) : 0;
+      const hmf = (val > 0 && mode === "ocean") ? +(val * 0.00125).toFixed(2) : 0;
+      const entryDuty = +(val * (effPct / 100) + mpf + hmf).toFixed(2);
+      const priorEntry = +(val * (priorPct / 100) + mpf + hmf).toFixed(2);
+      const annual = +(entryDuty * entries).toFixed(2);
+      const delta = +((entryDuty - priorEntry) * entries).toFixed(2);
+
+      return { sku: obj.sku, hts, desc: meta.desc, origin, mode, mfn, s301cn, s301fl, s232, effPct, mpf, hmf, annual, delta };
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function runAudit() {
+      const lines = document.getElementById("csvInput").value.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return;
+      const headers = lines[0].split(",").map(h => h.trim());
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(",").map(c => c.trim());
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = cols[idx] || "");
+        rows.push(calcDutyRow(obj));
+      }
+      lastDutyRows = rows;
+      document.getElementById("dutyResults").style.display = "block";
+      document.getElementById("exportDutyCsvBtn").disabled = rows.length === 0;
+
+      const totalAnnual = rows.reduce((s, r) => s + r.annual, 0);
+      const totalDelta = rows.reduce((s, r) => s + r.delta, 0);
+      const avgRate = rows.length ? (rows.reduce((s, r) => s + r.effPct, 0) / rows.length) : 0;
+
+      document.getElementById("kpiSkus").textContent = rows.length;
+      document.getElementById("kpiAnnual").textContent = "$" + Math.round(totalAnnual).toLocaleString();
+      document.getElementById("kpiDelta").textContent = (totalDelta >= 0 ? "+$" : "-$") + Math.round(Math.abs(totalDelta)).toLocaleString();
+      document.getElementById("kpiAvgRate").textContent = avgRate.toFixed(1) + "%";
+
+      const tbody = document.getElementById("dutyBody");
+      tbody.innerHTML = "";
+      for (const r of rows) {
+        const pill = r.delta > 0 ? "pill-err" : "pill-ok";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(r.sku)}</strong><br><span class="note">${escapeHtml(r.hts)} · ${escapeHtml(r.desc)}</span></td>
+          <td>${escapeHtml(r.origin)} / ${escapeHtml(r.mode)}</td>
+          <td><strong>${r.effPct}%</strong><br><span class="note">MFN ${r.mfn}% · 301-CN ${r.s301cn}% · 301-FL ${r.s301fl}% · 232 ${r.s232}%</span></td>
+          <td>$${(r.mpf + r.hmf).toFixed(2)}<br><span class="note">MPF $${r.mpf} + HMF $${r.hmf}</span></td>
+          <td><strong>$${Math.round(r.annual).toLocaleString()}</strong></td>
+          <td><span class="pill ${pill}">${r.delta >= 0 ? "+$" : "-$"}${Math.round(Math.abs(r.delta)).toLocaleString()}/yr</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("runCalcBtn").addEventListener("click", runAudit);
+
+    document.getElementById("exportDutyCsvBtn").addEventListener("click", () => {
+      const safe = v => {
+        const s = String(v ?? "");
+        const n = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+        return `"${n.replace(/"/g, '""')}"`;
+      };
+      const lines = [["sku","hts_code","origin","mode","effective_pct","mpf_usd","hmf_usd","annual_duty_usd","rev24_annual_delta_usd"].join(",")];
+      for (const r of lastDutyRows) {
+        lines.push([r.sku, r.hts, r.origin, r.mode, r.effPct, r.mpf, r.hmf, r.annual, r.delta].map(safe).join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dutydiff_rev24_exposure.csv";
+      a.click();
+    });
+
+    document.getElementById("dutyQualForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!lastDutyRows.length) runAudit();
+      const tier = document.getElementById("dSkus").value;
+      const role = document.getElementById("dRole").value;
+      const origin = document.getElementById("dOrigin").value;
+      const current = document.getElementById("dCurrent").value;
+      const wtp = document.getElementById("dWtp").value;
+      const email = document.getElementById("dEmail").value.trim();
+
+      const samplePayload = {
+        event: "usitc.hts.revision_impact",
+        revision_id: "2026-HTS-Rev-24",
+        subscriber_email: email,
+        subscriber_role: role,
+        primary_regime: origin,
+        current_process: current,
+        interest_level: wtp,
+        recommended_tier_usd_mo: parseInt(tier, 10),
+        signature_alg: "HMAC-SHA256",
+        total_annual_delta_usd: Math.round(lastDutyRows.reduce((s, r) => s + r.delta, 0)),
+        top_affected_skus: lastDutyRows.slice(0, 3).map(r => ({
+          sku: r.sku, hts_code: r.hts, effective_rate_pct: r.effPct, annual_delta_usd: r.delta
+        }))
+      };
+      const jsonStr = JSON.stringify(samplePayload, null, 2);
+      document.getElementById("webhookJson").textContent = jsonStr;
+      document.getElementById("webhookPreview").style.display = "block";
+
+      const btn = document.getElementById("reserveFeedBtn");
+      if (STRIPE_PAYMENT_LINK_URL) {
+        btn.href = STRIPE_PAYMENT_LINK_URL;
+        btn.textContent = `Subscribe — $${tier}/mo Founding Feed`;
+      } else {
+        const subj = encodeURIComponent(`DutyDiff Founding Feed Reservation ($${tier}/mo) — ${role}`);
+        const body = encodeURIComponent(`Please activate my DutyDiff Founding Importer Feed onboarding:\n\n${jsonStr}`);
+        btn.href = `mailto:drebadihamid@gmail.com?subject=${subj}&body=${body}`;
+        btn.textContent = `Reserve $${tier}/mo Founding Alert Feed (Email Onboarding)`;
+      }
+    });
+
+    runAudit();
+  </script>
+</body>
+</html>

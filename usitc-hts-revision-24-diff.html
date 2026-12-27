@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USITC 2026 HTS Revision 24 Diff &amp; Stacked Tariff Guide — DutyDiff</title>
+  <meta name="description" content="Deterministic breakdown of USITC 2026 HTS Revision 24 (Dec 7, 2026) and late-2026 US tariff stacking across Section 301 China, Section 301 Forced Labor, Section 232, MPF, and HMF." />
+  <link rel="canonical" href="https://hebadi.github.io/dutydiff/usitc-hts-revision-24-diff.html" />
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; line-height: 1.6; }
+    nav { background: #020617; padding: 0.7rem 1.25rem; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 1.25rem; }
+    nav a { color: #e2e8f0; text-decoration: none; font-weight: 600; margin-right: 1.1rem; font-size: 0.9rem; }
+    main { padding: 2rem 0 4rem; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #cbd5e1; }
+    th { background: #f1f5f9; }
+    .cta { display: inline-block; background: #0f766e; color: #fff; padding: 0.7rem 1.15rem; border-radius: 6px; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <nav><div class="wrap"><a href="index.html">← Back to Free DutyDiff CSV Checker</a><a href="privacy.html">Privacy Policy</a></div></nav>
+  <main class="wrap">
+    <div class="card">
+      <h1>USITC 2026 HTS Revision 24 (Dec 7, 2026) &amp; Stacked Duty Reference</h1>
+      <p>The USITC issued <strong>24 Harmonized Tariff Schedule revisions in 2026</strong>, and CBP began flagging revised 10-digit HTS codes on July 1, 2026. Importers relying on quarterly spreadsheet checks frequently discover 10%–50% duty jumps only after a customs broker invoice arrives.</p>
+      <h2>Late-2026 US Stacked Tariff Components</h2>
+      <table>
+        <thead><tr><th>Duty / Fee Layer</th><th>Rate Range</th><th>Stacking Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Base MFN Duty</td><td>0% – 20%</td><td>Baseline HTS column 1 general rate</td></tr>
+          <tr><td>Section 301 (China)</td><td>+7.5% – 100%</td><td>Applies to covered CN-origin HTS codes</td></tr>
+          <tr><td>Section 301 (Forced Labor Stack)</td><td>+10% – 12.5%</td><td>Applies across 60 economies (eff. July 24, 2026); <strong>exempt if covered by Sec 232</strong></td></tr>
+          <tr><td>Section 232 (Steel / Aluminum / Copper)</td><td>+50%</td><td>Applies regardless of country of origin on covered metal &amp; derivative HTS codes</td></tr>
+          <tr><td>MPF (Merchandise Processing Fee)</td><td>0.3464%</td><td>Clamped $34.58 min / $670.86 max per formal entry (eff. Oct 1, 2026)</td></tr>
+          <tr><td>HMF (Harbor Maintenance Fee)</td><td>0.125%</td><td>Ocean shipments only ($0 on air/truck entries)</td></tr>
+        </tbody>
+      </table>
+      <p><a class="cta" href="index.html">Check Your SKU-HTS CSV Exposure Locally (Free) →</a></p>
+    </div>
+  </main>
+</body>
+</html>
