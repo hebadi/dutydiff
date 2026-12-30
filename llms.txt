@@ -1,0 +1,22 @@
+# DutyDiff — Deterministic USITC 2026–2027 HTS Revision & Stacked-Tariff Audit
+
+> 100% browser-local US import duty & landed-cost margin impact calculator modeling USITC 2026 HTS Revision 24 (and 2027 revisions) across Base MFN, Section 301 China, Section 301 Forced Labor (with automatic Section 232 mutual-exclusion), Section 232 (+50%), clamped Oct 2026 MPF (`0.3464%`, `$34.58` min / `$670.86` max), and Ocean HMF (`0.125%`). Zero SKU or BOM data leaves your machine.
+
+## Live Pages
+- **Free Browser-Local SKU-HTS CSV Checker:** https://hebadi.github.io/dutydiff/
+- **USITC 2026 HTS Revision 24 Stacking Breakdown:** https://hebadi.github.io/dutydiff/usitc-hts-revision-24-diff.html
+- **Privacy & Zero-Upload Architecture:** https://hebadi.github.io/dutydiff/privacy.html
+- **Founding Importer 2-Hour Alert Feed ($149/mo):** https://buy.stripe.com/8x2eVd4FCait3FCdbBeEo01
+
+## Exact Deterministic Stacking Rules
+- Base MFN Duty (`0%–20%`)
+- Section 301 China (`+7.5%–100%` on covered CN origins)
+- Section 301 Forced Labor 60-Economy Stack (`+10%–12.5%`; automatically exempted when Section 232 applies)
+- Section 232 Steel / Aluminum / Copper derivatives (`+50%` across origins)
+- CBP Merchandise Processing Fee (`0.3464%`, clamped `$34.58–$670.86` per formal entry)
+- Harbor Maintenance Fee (`0.125%` on ocean entries only)
+
+## Pricing
+- Free browser-local CSV exposure calculator & HMAC-SHA256 webhook preview.
+- Founding Importer Alert Feed (up to 500 SKU/HTS pairs, 2-hour USITC revision alerts): `$149/mo` (https://buy.stripe.com/8x2eVd4FCait3FCdbBeEo01).
+- E-Comm / ERP Webhook (`$299/mo`, 2,500 SKUs) & Customs Broker API (`$499/mo`, 15,000 SKUs).
